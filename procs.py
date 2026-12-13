@@ -43,7 +43,6 @@ def _planned_sum(c, alloc_id):
            WHERE di.AllocationID = ? AND ds.StatusName <> 'Cancelled'""", alloc_id).fetchval()
 
 
-# ---------------------------------------------------------------- status refresh
 def sp_RefreshDonationStatus(c, DonationID, UserID):
     old = c.execute("""SELECT s.StatusName FROM Donations d
                        JOIN DonationStatuses s ON s.DonationStatusID = d.DonationStatusID
@@ -90,7 +89,6 @@ def sp_RefreshRequestStatus(c, RequestID, UserID):
         _history(c, UserID, "Request", RequestID, old, new)
 
 
-# ---------------------------------------------------------------- allocations
 def sp_AllocateFood(c, DonationItemID, RequestItemID, Quantity, UserID, Notes=None):
     qty = _q(Quantity) if Quantity is not None else None
     if qty is None or qty <= 0:
@@ -171,7 +169,6 @@ def sp_CancelAllocation(c, AllocationID, UserID, Notes=None):
     sp_RefreshRequestStatus(c, request_id, UserID)
 
 
-# ---------------------------------------------------------------- donations
 def sp_CreateDonation(c, OrganizationID, AvailableFrom, UserID, Notes=None):
     _check_user(c, UserID)
     if not c.execute("""SELECT 1 FROM Organizations o JOIN OrganizationTypes t ON t.OrganizationTypeID = o.OrganizationTypeID
@@ -225,7 +222,6 @@ def sp_CancelDonation(c, DonationID, UserID):
     _history(c, UserID, "Donation", DonationID, old, "Cancelled")
 
 
-# ---------------------------------------------------------------- requests
 def sp_CreateFoodRequest(c, OrganizationID, PriorityLevel, UserID, NeededBy=None, Notes=None):
     _check_user(c, UserID)
     if not c.execute("""SELECT 1 FROM Organizations o JOIN OrganizationTypes t ON t.OrganizationTypeID = o.OrganizationTypeID
@@ -273,7 +269,6 @@ def sp_CancelFoodRequest(c, RequestID, UserID):
     _history(c, UserID, "Request", RequestID, old, "Cancelled")
 
 
-# ---------------------------------------------------------------- deliveries
 def sp_CreateDelivery(c, PickupAddressID, DropoffAddressID, ScheduledAt, UserID, AssignedVolunteerUserID=None,
                       Notes=None):
     _check_user(c, UserID)
