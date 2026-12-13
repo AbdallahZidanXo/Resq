@@ -1,8 +1,3 @@
-"""Business logic ported 1:1 from the SQL Server stored procedures.
-
-Every function takes an open cursor (the caller owns the transaction: see db.act) and uses the same
-parameter names as the old procedures. Rule violations raise BusinessError with the original message.
-"""
 from datetime import datetime, timezone
 
 from db import BusinessError
