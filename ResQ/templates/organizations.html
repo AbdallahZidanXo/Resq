@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, csrf, post_btn, search %}
+{% block title %}Organizations{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Organizations</h1><p class="sub">Donors and charities in the network.</p></div>
+  <button class="btn primary" data-open="#new-org">+ New organization</button>
+</div>
+{{ search('tbl', ['Donor','Charity']) }}
+<div class="card table-wrap">
+<table id="tbl">
+  <thead><tr><th>Name</th><th>Type</th><th>Contact</th><th>Location</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for o in orgs %}
+  <tr data-status="{{ o.TypeName }}">
+    <td><strong>{{ o.OrganizationName }}</strong></td>
+    <td>{{ badge(o.TypeName) }}</td>
+    <td>{{ o.ContactPerson }}<div class="muted small">{{ o.Phone }}{% if o.Email %} · {{ o.Email }}{% endif %}</div></td>
+    <td>{{ o.City }}, {{ o.Governorate }}<div class="muted small">{{ o.Street }}</div></td>
+    <td><span class="badge {{ 'b-on' if o.IsActive else 'b-off' }}">{{ 'Active' if o.IsActive else 'Inactive' }}</span></td>
+    <td class="actions">{{ post_btn(url_for('organizations.toggle', org_id=o.OrganizationID), 'Deactivate' if o.IsActive else 'Activate', '', 'Deactivate this organization? It will stop appearing in new donations, requests and matches.' if o.IsActive else '') }}</td>
+  </tr>
+  {% else %}<tr><td colspan="6" class="empty">No organizations yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+
+<dialog id="new-org" class="modal">
+  <form method="post" action="{{ url_for('organizations.create') }}">
+    <header><h2>New organization</h2><button type="button" class="x" data-close>×</button></header>
+    {{ csrf() }}
+    <div class="grid2">
+      <label>Name<input name="name" required maxlength="150"></label>
+      <label>Type<select name="type_id" required>{% for t in types %}<option value="{{ t.OrganizationTypeID }}">{{ t.TypeName }}</option>{% endfor %}</select></label>
+      <label>Contact person<input name="contact" required maxlength="100"></label>
+      <label>Phone<input name="phone" required maxlength="30"></label>
+    </div>
+    <label>Email (optional)<input type="email" name="email" maxlength="150"></label>
+    <div class="grid3">
+      <label>Street<input name="street" required maxlength="150"></label>
+      <label>City<input name="city" required maxlength="80"></label>
+      <label>Governorate<input name="governorate" list="govs" required maxlength="80"></label>
+    </div>
+    <datalist id="govs">{% for g in governorates %}<option value="{{ g }}">{% endfor %}</datalist>
+    <footer><button type="button" class="btn" data-close>Close</button><button class="btn primary">Add organization</button></footer>
+  </form>
+</dialog>
+{% endblock %}

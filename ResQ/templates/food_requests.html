@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, prio, csrf, post_btn, search %}
+{% block title %}Requests{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Food requests</h1><p class="sub">What charities need, ordered by urgency.</p></div>
+  <button class="btn primary" data-open="#new-request">+ New request</button>
+</div>
+{{ search('tbl', ['Pending','PartiallyFulfilled','Fulfilled','Cancelled']) }}
+<div class="card table-wrap">
+<table id="tbl">
+  <thead><tr><th>#</th><th>Charity</th><th>Priority</th><th>Items (allocated / requested)</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for r in requests %}
+  <tr data-status="{{ r.StatusName }}">
+    <td class="muted">#{{ r.RequestID }}</td>
+    <td><strong>{{ r.Charity }}</strong><div class="muted small">Created {{ r.CreatedAt|local('%d %b %Y') }}{% if r.NeededBy %} · needed by {{ r.NeededBy|local('%d %b %H:%M') }}{% endif %}</div>{% if r.Notes %}<div class="small">{{ r.Notes }}</div>{% endif %}</td>
+    <td>{{ prio(r.PriorityLevel) }}</td>
+    <td><ul class="items">{% for i in items[r.RequestID] %}
+      <li>{{ i.ItemName }} <span class="muted">{{ i.Alloc|num }}/{{ i.RequestedQuantity|num }} {{ i.UnitSymbol }}</span>
+        <div class="bar"><i style="width:{{ i.Pct }}%"></i></div></li>{% endfor %}</ul></td>
+    <td>{{ badge(r.StatusName) }}</td>
+    <td class="actions">{% if r.StatusName != 'Cancelled' %}{{ post_btn(url_for('food_requests.cancel', request_id=r.RequestID), 'Cancel', 'danger', 'Cancel this request? Reserved allocations will be released.') }}{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="6" class="empty">No requests yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+
+<dialog id="new-request" class="modal">
+  <form method="post" action="{{ url_for('food_requests.create') }}">
+    <header><h2>New food request</h2><button type="button" class="x" data-close>×</button></header>
+    {{ csrf() }}
+    {% if not charities %}<p class="empty">Add an active <strong>Charity</strong> organization first.</p>{% endif %}
+    <div class="grid3">
+      <label>Charity<select name="charity_id" required>{% for c in charities %}<option value="{{ c.OrganizationID }}">{{ c.OrganizationName }}</option>{% endfor %}</select></label>
+      <label>Priority<select name="priority"><option value="1">1 · High</option><option value="2" selected>2 · Medium</option><option value="3">3 · Low</option></select></label>
+      <label>Needed by (optional)<input type="datetime-local" name="needed_by"></label>
+    </div>
+    <label>Notes (optional)<input name="notes" maxlength="500"></label>
+    <h3>Requested items</h3>
+    <div id="req-rows" class="rows"></div>
+    <template id="req-row"><div class="row-item req">
+      <label>Food<input name="item_name" placeholder="e.g. Rice" required maxlength="150"></label>
+      <label>Category<select name="category_id">{% for c in categories %}<option value="{{ c.FoodCategoryID }}">{{ c.CategoryName }}</option>{% endfor %}</select></label>
+      <label>Quantity<input type="number" name="quantity" min="0.01" step="0.01" required></label>
+      <label>Unit<select name="unit_id">{% for u in units %}<option value="{{ u.UnitID }}">{{ u.UnitSymbol }}</option>{% endfor %}</select></label>
+      <button type="button" class="x row-remove" title="Remove">×</button>
+    </div></template>
+    <div><button type="button" class="btn sm" data-add-row="#req-rows" data-template="#req-row">+ Add another item</button></div>
+    <footer><button type="button" class="btn" data-close>Close</button><button class="btn primary" {{ 'disabled' if not charities }}>Create request</button></footer>
+  </form>
+</dialog>
+{% endblock %}

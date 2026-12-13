@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, prio, chart %}
+{% block title %}Dashboard{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Hello, {{ session.name }}</h1><p class="sub">Here is what is happening across the network.</p></div></div>
+
+<div class="kpis">
+  <div class="kpi accent"><span>Open donations</span><strong>{{ stats.open_donations }}</strong><small>of {{ stats.donations }} total</small></div>
+  <div class="kpi accent"><span>Food donated (weight)</span><strong>{{ stats.kg_donated|num }} kg</strong><small>{{ stats.kg_allocated|num }} kg allocated · {{ stats.alloc_pct }}%</small></div>
+  <div class="kpi warn"><span>Open requests</span><strong>{{ stats.open_requests }}</strong><small>of {{ stats.requests }} total</small></div>
+  <div class="kpi warn"><span>Fulfilled requests</span><strong>{{ stats.fulfilled_requests }}</strong><small>fully allocated</small></div>
+  <div class="kpi blue"><span>Active deliveries</span><strong>{{ stats.active_deliveries }}</strong><small>scheduled or on the way</small></div>
+  <div class="kpi blue"><span>Completed deliveries</span><strong>{{ stats.completed_deliveries }}</strong><small>delivered to charities</small></div>
+  <div class="kpi"><span>Organizations</span><strong>{{ stats.donors + stats.charities }}</strong><small>{{ stats.donors }} donors · {{ stats.charities }} charities</small></div>
+  <div class="kpi"><span>Volunteers</span><strong>{{ stats.volunteers }}</strong><small>active</small></div>
+</div>
+
+<div class="grid g3">
+  {{ chart('Donations per month', 'bar', charts.monthly, 'Donations') }}
+  {{ chart('Request status', 'doughnut', charts.requests) }}
+  {{ chart('Delivery status', 'doughnut', charts.deliveries) }}
+</div>
+
+<div class="grid g2 mt">
+  <div class="card">
+    <div class="panel-head"><h3>Expiring within 48 hours</h3><a href="{{ url_for('allocations.index') }}">Allocate →</a></div>
+    <ul class="list">
+      {% for e in expiring %}<li><span><strong>{{ e.ItemName }}</strong> <span class="muted">· {{ e.Donor }}</span></span>
+        <span><span class="muted">{{ e.RemainingQuantity|num }} {{ e.UnitSymbol }}</span> <span class="danger-text">{{ e.ExpiryAt|local('%d %b %H:%M') }}</span></span></li>
+      {% else %}<li class="muted">Nothing is about to expire.</li>{% endfor %}
+    </ul>
+  </div>
+  <div class="card">
+    <div class="panel-head"><h3>Open requests by urgency</h3><a href="{{ url_for('food_requests.index') }}">All requests →</a></div>
+    <ul class="list">
+      {% for u in urgent %}<li><span><strong>{{ u.Charity }}</strong> {{ prio(u.PriorityLevel) }}</span>
+        <span class="muted">{{ badge(u.StatusName) }} {{ ('by ' ~ (u.NeededBy|local('%d %b'))) if u.NeededBy else '' }}</span></li>
+      {% else %}<li class="muted">No open requests.</li>{% endfor %}
+    </ul>
+  </div>
+  <div class="card">
+    <div class="panel-head"><h3>Upcoming deliveries</h3><a href="{{ url_for('deliveries.index') }}">All deliveries →</a></div>
+    <ul class="list">
+      {% for d in upcoming %}<li><span><strong>#{{ d.DeliveryID }}</strong> <span class="muted">· {{ d.Volunteer }}</span></span>
+        <span>{{ badge(d.StatusName) }} <span class="muted">{{ d.ScheduledAt|local('%d %b %H:%M') }}</span></span></li>
+      {% else %}<li class="muted">No active deliveries.</li>{% endfor %}
+    </ul>
+  </div>
+  <div class="card">
+    <div class="panel-head"><h3>Recent activity</h3><a href="{{ url_for('history.index') }}">Full history →</a></div>
+    <ul class="list">
+      {% for a in activity %}<li><span>{{ a.EntityType }} #{{ a.EntityID }}: <span class="muted">{{ (a.OldStatus|nice ~ ' → ') if a.OldStatus else '' }}</span><strong>{{ a.NewStatus|nice }}</strong></span>
+        <span class="muted small">{{ a.FullName }} · {{ a.ChangedAt|local('%d %b %H:%M') }}</span></li>
+      {% else %}<li class="muted">No activity yet.</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}
