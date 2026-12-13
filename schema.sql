@@ -1,7 +1,4 @@
--- ResQ schema for SQLite (ported from the SQL Server script).
--- Safe to run repeatedly: everything is IF NOT EXISTS / INSERT OR IGNORE.
--- Dates are stored as UTC text "YYYY-MM-DD HH:MM:SS" (columns declared TIMESTAMP so Python returns datetime).
--- Stored procedures live in procs.py; triggers and the view live here.
+
 
 CREATE TABLE IF NOT EXISTS Roles (
     RoleID      INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -168,7 +165,6 @@ CREATE INDEX IF NOT EXISTS IX_DeliveryItems_AllocationID ON DeliveryItems (Alloc
 CREATE INDEX IF NOT EXISTS IX_StatusHistory_EntityType_EntityID ON StatusHistory (EntityType, EntityID);
 CREATE UNIQUE INDEX IF NOT EXISTS UX_DeliveryItems_Delivery_Allocation ON DeliveryItems (DeliveryID, AllocationID);
 
--- Lookup data
 INSERT OR IGNORE INTO Roles (RoleName, Description) VALUES
  ('Administrator', 'Manages the whole system through the dashboard'),
  ('Volunteer',     'Transports allocated food');
@@ -199,7 +195,6 @@ INSERT OR IGNORE INTO FoodCategories (CategoryName) VALUES
 INSERT OR IGNORE INTO UnitsOfMeasure (UnitName, UnitSymbol) VALUES
  ('Kilogram', 'kg'), ('Gram', 'g'), ('Liter', 'L'), ('Box', 'box'), ('Piece', 'pcs');
 
--- Triggers (SQL Server AFTER INSERT, UPDATE -> one SQLite trigger per event)
 CREATE TRIGGER IF NOT EXISTS tr_Allocations_RequestCap_i AFTER INSERT ON Allocations
 BEGIN
     SELECT RAISE(ABORT, 'Allocations would exceed the requested quantity.')
