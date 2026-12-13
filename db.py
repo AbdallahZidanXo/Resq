@@ -18,7 +18,6 @@ class BusinessError(Exception):
     """A business-rule violation (replaces THROW 5xxxx in the old stored procedures)."""
 
 
-# ---- type handling: UTC datetimes stored as 'YYYY-MM-DD HH:MM:SS', quantities as REAL ----
 sqlite3.register_adapter(datetime, lambda d: d.strftime("%Y-%m-%d %H:%M:%S"))
 sqlite3.register_adapter(Decimal, float)
 sqlite3.register_converter("TIMESTAMP", lambda b: datetime.fromisoformat(b.decode()))
