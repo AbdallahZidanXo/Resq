@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#c2410c"/>
+  <!-- R -->
+  <path d="M18 48V16h14c7.2 0 12 4.2 12 10.6 0 4.8-2.6 8.2-6.8 9.6L46 48h-8.2l-7.6-11H25.5V48H18zm7.5-19h6c3.2 0 5.2-1.7 5.2-4.4S34.7 20 31.5 20h-6v9z" fill="#fff"/>
+  <!-- donation: open hand / plate curve -->
+  <path d="M40 36.5c1.2-3.5 4-5.5 7.5-5.5 4.8 0 8 3.2 8 8.2 0 6.5-4.2 10.8-10.5 10.8-3.2 0-5.8-1-7.5-2.6" stroke="#ffedd5" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M42 44h12.5" stroke="#ffedd5" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

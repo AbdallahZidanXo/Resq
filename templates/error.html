@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error{% endblock %}
+{% block content %}
+<div class="card empty" style="max-width:520px;margin:60px auto">
+  <h1 style="font-size:40px">{{ code }}</h1>
+  <p>{{ message }}</p>
+  <a class="btn primary" href="{{ url_for('home') }}" style="text-decoration:none;display:inline-block">Back to dashboard</a>
+</div>
+{% endblock %}
